@@ -19,7 +19,6 @@
 
 
 import argparse
-from datetime import date
 import json
 import os
 from pathlib import Path
@@ -27,7 +26,10 @@ import safetensors
 import safetensors.torch
 import torch
 import tqdm
-from collections import OrderedDict
+if __package__:
+    from .flux_modelspec import flux_header
+else:
+    from flux_modelspec import flux_header
 
 
 parser = argparse.ArgumentParser()
@@ -443,10 +445,7 @@ else:
     for key in flux.keys():
         flux[key] = flux[key].clone().to('cpu', torch.bfloat16)
 
-meta = OrderedDict()
-meta['format'] = 'pt'
-# date format like 2024-08-01 YYYY-MM-DD
-meta['modelspec.date'] = date.today().strftime("%Y-%m-%d")
+meta = flux_header(transformer_only=True)
 
 os.makedirs(os.path.dirname(flux_path), exist_ok=True)
 

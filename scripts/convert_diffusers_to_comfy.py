@@ -17,7 +17,6 @@
 
 
 import argparse
-from datetime import date
 import json
 import os
 from pathlib import Path
@@ -25,7 +24,10 @@ import safetensors
 import safetensors.torch
 import torch
 import tqdm
-from collections import OrderedDict
+if __package__:
+    from .flux_modelspec import flux_header
+else:
+    from flux_modelspec import flux_header
 
 
 parser = argparse.ArgumentParser()
@@ -405,17 +407,7 @@ for key, value in flux.items():
     quantized_state_dict[transformer_pre + key] = value
 
 
-meta = OrderedDict()
-meta['format'] = 'pt'
-# date format like 2024-08-01 YYYY-MM-DD
-meta['modelspec.date'] = date.today().strftime("%Y-%m-%d")
-meta['modelspec.title'] = "Flex.1-alpha"
-meta['modelspec.author'] = "Ostris, LLC"
-meta['modelspec.license'] = "Apache-2.0"
-meta['modelspec.implementation'] = "https://github.com/black-forest-labs/flux"
-meta['modelspec.architecture'] = "Flex.1-alpha"
-meta['modelspec.description'] = "Flex.1-alpha"
-
+meta = flux_header(transformer_only=False)
 
 os.makedirs(os.path.dirname(flux_path), exist_ok=True)
 
